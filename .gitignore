@@ -1,0 +1,10 @@
+# Dependencias pesadas
+node_modules/
+
+# Variables secretas (claves de Supabase, etc.)
+.env
+.envlocal
+
+# ARticulos compilados
+dist/
+.expo/
