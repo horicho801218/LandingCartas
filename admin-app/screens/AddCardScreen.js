@@ -12,6 +12,7 @@ import {
 } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import { supabase } from '../lib/supabase'
+import { decode } from 'base64-arraybuffer'
 
 const CATEGORIES = ['Pokemon', 'NBA', 'NFL', 'Futbol', 'Yu-Gi-Oh', 'Otros']
 const CONDITIONS = ['Mint', 'Near Mint', 'Lightly Played', 'Played', 'Graded']
@@ -39,8 +40,8 @@ export default function AddCardScreen({ onBack, onSaved }) {
     }
 
     const result = useCamera
-      ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 })
-      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 })
+      ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7, base64: true })
+      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, base64: true })
 
     if (!result.canceled && result.assets?.[0]) {
       if (side === 'front') setFrontPhoto(result.assets[0])
@@ -51,16 +52,14 @@ export default function AddCardScreen({ onBack, onSaved }) {
   const uploadPhoto = async (asset, prefix) => {
     const ext = asset.uri.split('.').pop()?.toLowerCase() || 'jpg'
     const filePath = `${prefix}-${Date.now()}.${ext}`
-    const response = await fetch(asset.uri)
-    const arrayBuffer = await response.arrayBuffer()
 
     const { error } = await supabase.storage
       .from('card-images')
-      .upload(filePath, arrayBuffer, {
+      .upload(filePath, decode(asset.base64), {
         contentType: asset.mimeType || 'image/jpeg',
-        upsert: false,
+        ipsert: false,
       })
-
+      
     if (error) throw error
 
     const { data } = supabase.storage.from('card-images').getPublicUrl(filePath)

@@ -50,3 +50,7 @@ create policy "Solo admin borra fotos"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'card-images');
+
+grant usage on schema public to anon, authenticated;
+grant select on table public.cards to anon;
+grant all on table public.cards to authenticated;
